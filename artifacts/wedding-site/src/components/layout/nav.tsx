@@ -1,47 +1,80 @@
-import { Link, useLocation } from "wouter";
+import { useState, useEffect } from "react";
+import { Phone, Images, Calculator } from "lucide-react";
+
+const NAV_ITEMS = [
+  { id: "contacts", label: "Контакты", Icon: Phone },
+  { id: "portfolio", label: "Портфолио", Icon: Images },
+  { id: "calculator", label: "Калькулятор", Icon: Calculator },
+];
+
+function scrollToSection(id: string) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function useActiveSection() {
+  const [active, setActive] = useState("contacts");
+  useEffect(() => {
+    const observers: IntersectionObserver[] = [];
+    NAV_ITEMS.forEach(({ id }) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const obs = new IntersectionObserver(
+        ([entry]) => { if (entry.isIntersecting) setActive(id); },
+        { rootMargin: "-40% 0px -55% 0px" }
+      );
+      obs.observe(el);
+      observers.push(obs);
+    });
+    return () => observers.forEach(o => o.disconnect());
+  }, []);
+  return active;
+}
 
 export function Nav() {
-  const [location] = useLocation();
-
-  const navLinks = [
-    { href: "/", label: "Главная" },
-    { href: "/calculator", label: "Калькулятор" },
-    { href: "/about", label: "Портфолио и заявка" },
-  ];
+  const active = useActiveSection();
 
   return (
-    <nav className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/80 backdrop-blur-sm">
-      <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-        <Link href="/" className="font-serif text-xl font-medium tracking-tight text-foreground transition-opacity hover:opacity-80">
-          Ксения Климина
-        </Link>
-        
-        <div className="hidden md:flex gap-6">
-          {navLinks.map((link) => (
-            <Link 
-              key={link.href} 
-              href={link.href}
-              className={`text-sm font-medium transition-colors hover:text-primary ${location === link.href ? "text-primary" : "text-muted-foreground"}`}
-              data-testid={`nav-link-${link.href.replace('/', '') || 'home'}`}
-            >
-              {link.label}
-            </Link>
-          ))}
+    <>
+      {/* Desktop: fixed left sidebar */}
+      <aside className="hidden md:flex fixed left-0 top-0 h-full w-48 flex-col z-50 bg-sidebar border-r border-sidebar-border">
+        <div className="px-5 pt-8 pb-6 border-b border-sidebar-border">
+          <p className="font-serif text-xl text-foreground leading-tight">Ксения</p>
+          <p className="font-serif text-xl text-foreground leading-tight">Климина</p>
+          <p className="text-[10px] text-muted-foreground mt-2 tracking-widest uppercase">Декоратор · Уфа</p>
         </div>
-        
-        {/* Mobile Nav */}
-        <div className="flex md:hidden gap-4 overflow-x-auto pb-1 absolute bottom-0 left-0 w-full px-4 translate-y-[100%] bg-background border-b shadow-sm">
-          {navLinks.map((link) => (
-            <Link 
-              key={link.href} 
-              href={link.href}
-              className={`text-xs font-medium whitespace-nowrap py-3 transition-colors ${location === link.href ? "text-primary border-b-2 border-primary" : "text-muted-foreground"}`}
+        <nav className="flex flex-col gap-1 p-3 flex-1 pt-6">
+          {NAV_ITEMS.map(({ id, label, Icon }) => (
+            <button
+              key={id}
+              onClick={() => scrollToSection(id)}
+              className={`flex items-center gap-3 w-full px-3 py-3 rounded-lg text-sm font-medium tracking-wide uppercase transition-all duration-200 cursor-pointer select-none${active === id ? " bg-primary/15 text-primary" : " text-muted-foreground hover:bg-sidebar-accent hover:text-foreground"}`}
+              data-testid={`nav-${id}`}
             >
-              {link.label}
-            </Link>
+              <Icon size={15} />
+              <span className="text-xs">{label}</span>
+            </button>
           ))}
+        </nav>
+        <div className="px-5 pb-6 text-xs text-muted-foreground">
+          <p>Уфа, Башкортостан</p>
         </div>
-      </div>
-    </nav>
+      </aside>
+
+      {/* Mobile: fixed bottom bar */}
+      <nav className="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-sidebar border-t border-sidebar-border flex">
+        {NAV_ITEMS.map(({ id, label, Icon }) => (
+          <button
+            key={id}
+            onClick={() => scrollToSection(id)}
+            className={`flex-1 flex flex-col items-center gap-1 py-3 transition-colors${active === id ? " text-primary" : " text-muted-foreground"}`}
+            data-testid={`nav-mobile-${id}`}
+          >
+            <Icon size={18} />
+            <span className="text-[10px] font-medium tracking-wide uppercase">{label}</span>
+          </button>
+        ))}
+      </nav>
+    </>
   );
 }
