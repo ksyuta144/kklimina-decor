@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Heart, Upload, X, Lock, Trash2, ImagePlus } from "lucide-react";
+import { Heart, Upload, X, Lock, Trash2, ImagePlus, Send } from "lucide-react";
 
 const formSchema = z.object({
   name: z.string().min(2, "Введите ваше имя"),
@@ -61,6 +61,8 @@ const fadeUp = {
 
 export default function PortfolioSection() {
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [photos, setPhotos] = useState<PortfolioPhoto[]>([]);
   const [adminOpen, setAdminOpen] = useState(false);
   const [adminPin, setAdminPin] = useState("");
@@ -191,8 +193,33 @@ export default function PortfolioSection() {
     },
   });
 
-  const onSubmit = (_data: FormValues) => {
-    setSubmitted(true);
+  const onSubmit = async (data: FormValues) => {
+    setSubmitting(true);
+    setSubmitError(null);
+    try {
+      let estimate = null;
+      try {
+        const stored = sessionStorage.getItem("estimateData");
+        const pdfBase64 = sessionStorage.getItem("estimatePdfBase64");
+        if (stored) {
+          estimate = { ...JSON.parse(stored), pdfBase64: pdfBase64 || undefined };
+        }
+      } catch {}
+
+      await fetch("/api/lead", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...data, estimate }),
+      });
+
+      sessionStorage.removeItem("estimateData");
+      sessionStorage.removeItem("estimatePdfBase64");
+      setSubmitted(true);
+    } catch {
+      setSubmitError("Не удалось отправить заявку. Попробуйте ещё раз или напишите напрямую.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const displayPhotos = photos.length > 0 ? photos : null;
@@ -546,8 +573,20 @@ export default function PortfolioSection() {
                       )}
                     />
 
-                    <Button type="submit" className="w-full py-6 text-base font-semibold rounded-xl tracking-wide" data-testid="button-submit-request">
-                      Отправить заявку
+                    {submitError && (
+                      <p className="text-sm text-destructive text-center">{submitError}</p>
+                    )}
+                    <Button type="submit" disabled={submitting} className="w-full py-6 text-base font-semibold rounded-xl tracking-wide gap-2" data-testid="button-submit-request">
+                      {submitting ? (
+                        <>
+                          <span className="w-4 h-4 border-2 border-primary-foreground/40 border-t-primary-foreground rounded-full animate-spin" />
+                          Отправляем...
+                        </>
+                      ) : (
+                        <>
+                          <Send className="w-4 h-4" /> Отправить заявку
+                        </>
+                      )}
                     </Button>
                   </form>
                 </Form>

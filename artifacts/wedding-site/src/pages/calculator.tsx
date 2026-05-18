@@ -5,9 +5,10 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Minus, Plus, RefreshCw, ArrowDown } from "lucide-react";
+import { Minus, Plus, RefreshCw, ArrowDown, FileDown } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { downloadEstimatePdf, estimatePdfBase64, type PdfEstimate } from "@/lib/generatePdf";
 
 const fmt = (n: number) => n.toLocaleString("ru-RU") + " \u20BD";
 
@@ -236,6 +237,13 @@ export default function CalculatorSection() {
 
   const grandTotal = Object.values(subtotals).reduce((a, b) => a + b, 0);
   const hasActive = Object.values(activeZones).some(Boolean);
+
+  const getEstimate = (): PdfEstimate => ({ subtotals, activeZones, grandTotal });
+
+  const handleDownloadPdf = () => {
+    if (!hasActive || grandTotal === 0) return;
+    downloadEstimatePdf(getEstimate());
+  };
 
   const sectionVariants = {
     hidden: { opacity: 0 },
@@ -599,12 +607,28 @@ export default function CalculatorSection() {
                       <Button
                         className="w-full rounded-xl py-5 text-sm font-semibold tracking-wide"
                         onClick={() => {
+                          if (hasActive && grandTotal > 0) {
+                            try {
+                              const b64 = estimatePdfBase64(getEstimate());
+                              sessionStorage.setItem("estimatePdfBase64", b64);
+                              sessionStorage.setItem("estimateData", JSON.stringify(getEstimate()));
+                            } catch {}
+                          }
                           const el = document.getElementById("portfolio");
                           if (el) el.scrollIntoView({ behavior: "smooth", block: "end" });
                         }}
                         data-testid="button-submit-estimate"
                       >
                         Отправить заявку <ArrowDown className="ml-2 w-4 h-4" />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        onClick={handleDownloadPdf}
+                        disabled={!hasActive || grandTotal === 0}
+                        className="w-full rounded-xl text-sm"
+                        data-testid="button-download-pdf"
+                      >
+                        <FileDown className="mr-2 w-3.5 h-3.5" /> Скачать смету PDF
                       </Button>
                       <Button
                         variant="outline"
