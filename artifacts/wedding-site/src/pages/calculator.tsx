@@ -105,7 +105,7 @@ export default function CalculatorSection() {
   const [photoArt, setPhotoArt] = useState(0);
 
   // --- Welcome Zone ---
-  const [welElement, setWelElement] = useState("none");
+  const [welElements, setWelElements] = useState<string[]>([]);
   const [welSeating, setWelSeating] = useState(false);
   const [welTablecloths, setWelTablecloths] = useState(0);
   const [welLive, setWelLive] = useState(0);
@@ -135,7 +135,7 @@ export default function CalculatorSection() {
     setCerLive(0); setCerArt(0); setCerCarpetType("none"); setCerCarpetLen(0);
     setGtTablecloths(0); setGtNapkins(0); setGtLive(0); setGtArt(0); setGtNatCandles(0); setGtElecCandles(0);
     setPhotoBackdrop("none"); setPhotoArchSets(0); setPhotoLive(0); setPhotoArt(0);
-    setWelElement("none"); setWelSeating(false); setWelTablecloths(0); setWelLive(0); setWelArt(0);
+    setWelElements([]); setWelSeating(false); setWelTablecloths(0); setWelLive(0); setWelArt(0);
     setCeilWidth(0); setCeilLength(0); setCeilTreatment("none"); setCeilChandeliers(0);
     setFurChairs(0); setFurSofas(0); setFurCarpets(0); setFurArmchairs(0); setFurLamps(0); setFurTables(0);
   };
@@ -193,7 +193,9 @@ export default function CalculatorSection() {
   const calcWelcome = () => {
     if (!activeZones.welcome) return 0;
     let t = 0;
-    if (welElement !== "none") t += PRICES.welcomeZone.element[welElement as keyof typeof PRICES.welcomeZone.element] || 0;
+    for (const el of welElements) {
+      t += PRICES.welcomeZone.element[el as keyof typeof PRICES.welcomeZone.element] || 0;
+    }
     if (welSeating) t += PRICES.welcomeZone.seatingChart;
     t += welTablecloths * PRICES.welcomeZone.buffet.tablecloth;
     t += welLive * PRICES.welcomeZone.buffet.liveFlowers;
@@ -462,13 +464,32 @@ export default function CalculatorSection() {
                   <CardContent className="p-5 space-y-6 animate-in slide-in-from-top-2 duration-200">
                     <div>
                       <p className="text-xs text-primary tracking-widest uppercase mb-3">Приветственный элемент</p>
-                      <RadioGroup value={welElement} onValueChange={setWelElement} className="space-y-2">
-                        <div className="flex items-center gap-2"><RadioGroupItem value="none" id="w-none" /><Label htmlFor="w-none" className="text-sm cursor-pointer">Нет</Label></div>
-                        <div className="flex items-center gap-2"><RadioGroupItem value="mirror" id="w-mir" /><Label htmlFor="w-mir" className="text-sm cursor-pointer">Зеркало — {fmt(PRICES.welcomeZone.element.mirror)}</Label></div>
-                        <div className="flex items-center gap-2"><RadioGroupItem value="poster" id="w-post" /><Label htmlFor="w-post" className="text-sm cursor-pointer">Плакат «Добро пожаловать» в цветах свадьбы — {fmt(PRICES.welcomeZone.element.poster)}</Label></div>
-                        <div className="flex items-center gap-2"><RadioGroupItem value="sign" id="w-sign" /><Label htmlFor="w-sign" className="text-sm cursor-pointer">Знак «Направление» — {fmt(PRICES.welcomeZone.element.sign)}</Label></div>
-                        <div className="flex items-center gap-2"><RadioGroupItem value="fabricSign" id="w-fab" /><Label htmlFor="w-fab" className="text-sm cursor-pointer">Ткань с индивидуальной надписью — {fmt(PRICES.welcomeZone.element.fabricSign)}</Label></div>
-                      </RadioGroup>
+                      <div className="space-y-2">
+                        {(["mirror", "poster", "sign", "fabricSign"] as const).map((key) => {
+                          const labels: Record<string, string> = {
+                            mirror: "Зеркало",
+                            poster: "Плакат «Добро пожаловать» в цветах свадьбы",
+                            sign: "Знак «Направление»",
+                            fabricSign: "Ткань с индивидуальной надписью",
+                          };
+                          return (
+                            <div key={key} className="flex items-center gap-2">
+                              <Checkbox
+                                id={`w-${key}`}
+                                checked={welElements.includes(key)}
+                                onCheckedChange={(c) =>
+                                  setWelElements(c
+                                    ? [...welElements, key]
+                                    : welElements.filter((e) => e !== key))
+                                }
+                              />
+                              <Label htmlFor={`w-${key}`} className="text-sm cursor-pointer">
+                                {labels[key]} — {fmt(PRICES.welcomeZone.element[key])}
+                              </Label>
+                            </div>
+                          );
+                        })}
+                      </div>
                     </div>
                     <div className="flex items-center gap-3">
                       <Checkbox id="w-seat" checked={welSeating} onCheckedChange={(c) => setWelSeating(!!c)} />
@@ -597,9 +618,10 @@ export default function CalculatorSection() {
                   </div>
                 </CardContent>
               </Card>
-              <p className="text-xs text-muted-foreground leading-relaxed px-1">
-                * Расчёт является предварительным. Точная стоимость зависит от площадки, референсов, логистики и конкретного состава проекта.
-              </p>
+              <div className="text-xs text-muted-foreground leading-relaxed px-1 space-y-2">
+                <p>* Расчёт является предварительным. Точная стоимость зависит от площадки, референсов, логистики и конкретного состава проекта.</p>
+                <p>* Сумма монтажа, демонтажа и доставки считается отдельно и зависит от удалённости, масштабов и индивидуализации проекта. Стоимость работ может составлять от 10% на небольшие проекты и до 40% при больших объёмах и ночном монтаже.</p>
+              </div>
             </div>
           </div>
         </div>

@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
-import { Phone, Mail } from "lucide-react";
-import { SiInstagram, SiWhatsapp, SiTelegram } from "react-icons/si";
+import { Phone } from "lucide-react";
+import { SiInstagram, SiWhatsapp, SiTelegram, SiVk } from "react-icons/si";
 
 const links = [
   {
@@ -25,17 +25,17 @@ const links = [
     color: "hover:border-[#2AABEE]/50 hover:text-[#2AABEE]",
   },
   {
+    id: "vk",
+    label: "ВКонтакте",
+    href: "https://vk.ru/ksyuta_k",
+    Icon: SiVk,
+    color: "hover:border-[#0077FF]/50 hover:text-[#0077FF]",
+  },
+  {
     id: "phone",
     label: "+7 (996) 104-09-63",
     href: "tel:+79961040963",
     Icon: Phone,
-    color: "hover:border-primary/50 hover:text-primary",
-  },
-  {
-    id: "email",
-    label: "ksyuta144@gmail.com",
-    href: "mailto:ksyuta144@gmail.com",
-    Icon: Mail,
     color: "hover:border-primary/50 hover:text-primary",
   },
 ];
@@ -80,7 +80,7 @@ export default function ContactsSection() {
             <motion.a
               key={id}
               href={href}
-              target={id !== "phone" && id !== "email" ? "_blank" : undefined}
+              target={id !== "phone" ? "_blank" : undefined}
               rel="noopener noreferrer"
               variants={item}
               className={`flex items-center gap-4 w-full px-5 py-4 rounded-xl bg-card border border-card-border text-card-foreground font-medium text-sm transition-all duration-200 hover:shadow-lg hover:scale-[1.01] ${color}`}
