@@ -637,7 +637,7 @@ export default function CalculatorSection() {
                         className="w-full rounded-xl text-sm"
                         data-testid="button-download-excel"
                       >
-                        <FileDown className="mr-2 w-3.5 h-3.5" /> Скачать смету Excel
+                        <FileDown className="mr-2 w-3.5 h-3.5" /> Скачать смету
                       </Button>
                       <Button
                         variant="outline"
