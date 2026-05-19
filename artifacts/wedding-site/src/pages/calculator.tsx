@@ -5,10 +5,17 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Minus, Plus, RefreshCw, ArrowDown, FileDown } from "lucide-react";
+import { Minus, Plus, RefreshCw, ArrowDown, FileDown, Send, CheckCircle2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { downloadEstimateExcel, type CalcState } from "@/lib/generateExcel";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import { downloadEstimateExcel, buildTelegramEstimate, type CalcState } from "@/lib/generateExcel";
 
 const fmt = (n: number) => n.toLocaleString("ru-RU") + " \u20BD";
 
@@ -125,6 +132,14 @@ export default function CalculatorSection() {
   const [furArmchairs, setFurArmchairs] = useState(0);
   const [furLamps, setFurLamps] = useState(0);
   const [furTables, setFurTables] = useState(0);
+
+  // --- Quick send dialog ---
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [quickName, setQuickName] = useState("");
+  const [quickPhone, setQuickPhone] = useState("");
+  const [quickSubmitting, setQuickSubmitting] = useState(false);
+  const [quickSubmitted, setQuickSubmitted] = useState(false);
+  const [quickError, setQuickError] = useState("");
 
   const toggle = (k: string, v: boolean) => setActiveZones(p => ({ ...p, [k]: v }));
 
@@ -254,6 +269,32 @@ export default function CalculatorSection() {
   const handleDownloadExcel = () => {
     if (!hasActive || grandTotal === 0) return;
     downloadEstimateExcel(getCalcState());
+  };
+
+  const handleQuickSend = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!quickName.trim() || !quickPhone.trim()) return;
+    setQuickSubmitting(true);
+    setQuickError("");
+    try {
+      const estimate = buildTelegramEstimate(getCalcState());
+      await fetch("/api/lead", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: quickName.trim(),
+          contact: quickPhone.trim(),
+          source: "calculator",
+          estimateText: estimate.text,
+          grandTotal: estimate.grandTotal,
+        }),
+      });
+      setQuickSubmitted(true);
+    } catch {
+      setQuickError("Не удалось отправить. Напишите напрямую.");
+    } finally {
+      setQuickSubmitting(false);
+    }
   };
 
   const sectionVariants = {
@@ -619,12 +660,15 @@ export default function CalculatorSection() {
                         className="w-full rounded-xl py-5 text-sm font-semibold tracking-wide"
                         onClick={() => {
                           if (hasActive && grandTotal > 0) {
-                            try {
-                              sessionStorage.setItem("estimateData", JSON.stringify(getCalcState()));
-                            } catch {}
+                            setQuickSubmitted(false);
+                            setQuickError("");
+                            setQuickName("");
+                            setQuickPhone("");
+                            setDialogOpen(true);
+                          } else {
+                            const el = document.getElementById("portfolio");
+                            if (el) el.scrollIntoView({ behavior: "smooth", block: "end" });
                           }
-                          const el = document.getElementById("portfolio");
-                          if (el) el.scrollIntoView({ behavior: "smooth", block: "end" });
                         }}
                         data-testid="button-submit-estimate"
                       >
@@ -668,6 +712,77 @@ export default function CalculatorSection() {
         </div>
 
       </div>
+
+      {/* Quick send dialog */}
+      <Dialog open={dialogOpen} onOpenChange={(o) => { setDialogOpen(o); }}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle className="font-serif text-xl">Отправить смету</DialogTitle>
+            <DialogDescription className="text-sm text-muted-foreground">
+              Введите имя и номер — смета с расчётом придёт мне сразу
+            </DialogDescription>
+          </DialogHeader>
+
+          {quickSubmitted ? (
+            <div className="flex flex-col items-center gap-3 py-6 text-center">
+              <CheckCircle2 className="w-12 h-12 text-primary" />
+              <p className="font-semibold text-lg">Смета отправлена!</p>
+              <p className="text-sm text-muted-foreground">Свяжусь с вами в ближайшее время</p>
+              <Button
+                className="mt-2 w-full rounded-xl"
+                onClick={() => setDialogOpen(false)}
+              >
+                Закрыть
+              </Button>
+            </div>
+          ) : (
+            <form onSubmit={handleQuickSend} className="space-y-4 pt-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="quick-name">Ваше имя</Label>
+                <Input
+                  id="quick-name"
+                  placeholder="Анна"
+                  value={quickName}
+                  onChange={(e) => setQuickName(e.target.value)}
+                  required
+                  className="rounded-xl"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="quick-phone">Номер телефона</Label>
+                <Input
+                  id="quick-phone"
+                  placeholder="+7 (999) 000-00-00"
+                  type="tel"
+                  value={quickPhone}
+                  onChange={(e) => setQuickPhone(e.target.value)}
+                  required
+                  className="rounded-xl"
+                />
+              </div>
+              {quickError && (
+                <p className="text-sm text-destructive">{quickError}</p>
+              )}
+              <Button
+                type="submit"
+                disabled={quickSubmitting || !quickName.trim() || !quickPhone.trim()}
+                className="w-full rounded-xl py-5 font-semibold gap-2"
+              >
+                {quickSubmitting ? (
+                  <>
+                    <span className="w-4 h-4 border-2 border-primary-foreground/40 border-t-primary-foreground rounded-full animate-spin" />
+                    Отправляем...
+                  </>
+                ) : (
+                  <>
+                    <Send className="w-4 h-4" /> Отправить смету
+                  </>
+                )}
+              </Button>
+            </form>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

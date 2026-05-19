@@ -245,6 +245,58 @@ function buildZoneRows(state: CalcState): { zone: string; rows: Row[]; total: nu
   return zones;
 }
 
+function fmtRub(n: number): string {
+  return n.toLocaleString("ru-RU") + " ₽";
+}
+
+export interface TelegramEstimate {
+  text: string;
+  decorTotal: number;
+  montazh: number;
+  demontazh: number;
+  transport: number;
+  grandTotal: number;
+}
+
+export function buildTelegramEstimate(state: CalcState): TelegramEstimate {
+  const zones = buildZoneRows(state);
+  const decorTotal = zones.reduce((s, z) => s + z.total, 0);
+  const montazh = Math.round(decorTotal * MONTAZH_PCT);
+  const demontazh = Math.round(decorTotal * DEMONTAZH_PCT);
+  const grandTotal = decorTotal + montazh + demontazh + TRANSPORT;
+
+  const lines: string[] = [];
+
+  for (const { zone, rows, total } of zones) {
+    if (rows.length === 0) continue;
+    lines.push(`\n🎀 <b>${zone}:</b>`);
+    for (const row of rows) {
+      const name = String(row[0]).trim();
+      const qty = row[1] as number;
+      const sum = row[3] as number;
+      lines.push(`  • ${name}${qty > 1 ? ` × ${qty}` : ""}: ${fmtRub(sum)}`);
+    }
+    lines.push(`  <i>Итого: ${fmtRub(total)}</i>`);
+  }
+
+  lines.push("");
+  lines.push(`💰 <b>Итого за декор: ${fmtRub(decorTotal)}</b>`);
+  lines.push(`🔧 Монтаж (20%): ${fmtRub(montazh)}`);
+  lines.push(`📦 Демонтаж (10%): ${fmtRub(demontazh)}`);
+  lines.push(`🚗 Транспортные расходы: ${fmtRub(TRANSPORT)}`);
+  lines.push("");
+  lines.push(`✅ <b>ИТОГОВАЯ СТОИМОСТЬ: ${fmtRub(grandTotal)}</b>`);
+
+  return {
+    text: lines.join("\n"),
+    decorTotal,
+    montazh,
+    demontazh,
+    transport: TRANSPORT,
+    grandTotal,
+  };
+}
+
 export function downloadEstimateExcel(state: CalcState): void {
   const zones = buildZoneRows(state);
   const decorTotal = zones.reduce((s, z) => s + z.total, 0);
