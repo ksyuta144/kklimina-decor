@@ -200,10 +200,7 @@ export default function PortfolioSection() {
       let estimate = null;
       try {
         const stored = sessionStorage.getItem("estimateData");
-        const pdfBase64 = sessionStorage.getItem("estimatePdfBase64");
-        if (stored) {
-          estimate = { ...JSON.parse(stored), pdfBase64: pdfBase64 || undefined };
-        }
+        if (stored) estimate = JSON.parse(stored);
       } catch {}
 
       await fetch("/api/lead", {
@@ -213,7 +210,6 @@ export default function PortfolioSection() {
       });
 
       sessionStorage.removeItem("estimateData");
-      sessionStorage.removeItem("estimatePdfBase64");
       setSubmitted(true);
     } catch {
       setSubmitError("Не удалось отправить заявку. Попробуйте ещё раз или напишите напрямую.");

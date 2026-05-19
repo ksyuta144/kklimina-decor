@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Minus, Plus, RefreshCw, ArrowDown, FileDown } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { downloadEstimatePdf, estimatePdfBase64, type PdfEstimate } from "@/lib/generatePdf";
+import { downloadEstimateExcel, type CalcState } from "@/lib/generateExcel";
 
 const fmt = (n: number) => n.toLocaleString("ru-RU") + " \u20BD";
 
@@ -238,11 +238,22 @@ export default function CalculatorSection() {
   const grandTotal = Object.values(subtotals).reduce((a, b) => a + b, 0);
   const hasActive = Object.values(activeZones).some(Boolean);
 
-  const getEstimate = (): PdfEstimate => ({ subtotals, activeZones, grandTotal });
+  const getCalcState = (): CalcState => ({
+    activeZones,
+    presBackdrop, presArches, presColumns, presHalfArches,
+    presTable, presLive, presArt, presNatCandles, presElecCandles,
+    cerPodium, cerBackdrop, cerArches, cerColumns, cerHalfArches,
+    cerLive, cerArt, cerCarpetType, cerCarpetLen,
+    gtTablecloths, gtNapkins, gtLive, gtArt, gtNatCandles, gtElecCandles,
+    photoBackdrop, photoArchSets, photoLive, photoArt,
+    welElements, welSeating, welTablecloths, welLive, welArt,
+    ceilWidth, ceilLength, ceilTreatment, ceilChandeliers,
+    furChairs, furSofas, furCarpets, furArmchairs, furLamps, furTables,
+  });
 
-  const handleDownloadPdf = () => {
+  const handleDownloadExcel = () => {
     if (!hasActive || grandTotal === 0) return;
-    downloadEstimatePdf(getEstimate());
+    downloadEstimateExcel(getCalcState());
   };
 
   const sectionVariants = {
@@ -609,9 +620,7 @@ export default function CalculatorSection() {
                         onClick={() => {
                           if (hasActive && grandTotal > 0) {
                             try {
-                              const b64 = estimatePdfBase64(getEstimate());
-                              sessionStorage.setItem("estimatePdfBase64", b64);
-                              sessionStorage.setItem("estimateData", JSON.stringify(getEstimate()));
+                              sessionStorage.setItem("estimateData", JSON.stringify(getCalcState()));
                             } catch {}
                           }
                           const el = document.getElementById("portfolio");
@@ -623,12 +632,12 @@ export default function CalculatorSection() {
                       </Button>
                       <Button
                         variant="outline"
-                        onClick={handleDownloadPdf}
+                        onClick={handleDownloadExcel}
                         disabled={!hasActive || grandTotal === 0}
                         className="w-full rounded-xl text-sm"
-                        data-testid="button-download-pdf"
+                        data-testid="button-download-excel"
                       >
-                        <FileDown className="mr-2 w-3.5 h-3.5" /> Скачать смету PDF
+                        <FileDown className="mr-2 w-3.5 h-3.5" /> Скачать смету Excel
                       </Button>
                       <Button
                         variant="outline"
