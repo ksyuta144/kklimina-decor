@@ -3,59 +3,77 @@ import { Link } from "wouter";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 24 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6 } },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.7 } },
 };
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen py-20 px-6 flex flex-col">
-      <div className="container mx-auto max-w-2xl flex-1">
-        <motion.section
-          initial="hidden"
-          animate="visible"
-          variants={fadeUp}
-          className="text-center mb-16"
-        >
-          <p className="text-xs text-primary tracking-[0.3em] uppercase mb-3">Обо мне</p>
-          <h2 className="font-serif text-4xl md:text-5xl text-foreground">Ксения Климина</h2>
-          <div className="w-16 h-px bg-primary mx-auto mt-4" />
-        </motion.section>
+    <div className="flex flex-col">
+      {/* Full-format hero photo */}
+      <section className="relative w-full overflow-hidden">
+        <div className="relative w-full aspect-[3/4] md:aspect-[16/10] max-h-[100svh]">
+          <img
+            src="/photo.jpeg"
+            alt="Ксения Климина"
+            className="absolute inset-0 w-full h-full object-cover object-top"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/15 via-transparent to-black/70" />
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1, delay: 0.3 }}
+            className="absolute bottom-0 left-0 right-0 px-6 pb-10 md:pb-16 text-center"
+          >
+            <p className="text-xs text-primary tracking-[0.3em] uppercase mb-3">Обо мне</p>
+            <h1 className="font-display uppercase tracking-[0.15em] text-white text-4xl md:text-6xl drop-shadow-[0_2px_14px_rgba(0,0,0,0.6)]">
+              Ксения <span className="text-primary">Климина</span>
+            </h1>
+            <div className="w-16 h-px bg-primary mx-auto mt-4" />
+          </motion.div>
+        </div>
+      </section>
 
-        <motion.div
-          initial="hidden"
-          animate="visible"
-          variants={{ hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.15 } } }}
-          className="space-y-6 text-muted-foreground leading-relaxed text-base"
-        >
-          <motion.p variants={fadeUp}>
-            Привет! Меня зовут Ксения Климина — декоратор из Уфы. Люблю свадьбы, в которых каждая деталь несёт смысл и рассказывает историю о Вас.
-          </motion.p>
-          <motion.p variants={fadeUp}>
-            Мой подход — это слушать, понимать и предлагать то, что вам подойдет. Люблю узнавать вашу историю любви и вносить это лёгкими акцентами в декор, как ненавязчивый намёк.
-          </motion.p>
-          <motion.p variants={fadeUp} className="font-serif text-lg italic text-foreground/80">
-            Я работаю в различных стилях: от классической свадьбы до смелых идей со шкафами и бочками. Ценю необычные сочетания и нестандартные решения, которые приятно удивят Вас и Ваших гостей.
-          </motion.p>
-        </motion.div>
+      {/* Bio text below */}
+      <section className="px-6 py-16 md:py-24">
+        <div className="container mx-auto max-w-2xl">
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, margin: "-80px" }}
+            variants={{ hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.15 } } }}
+            className="space-y-6 text-muted-foreground leading-relaxed text-base md:text-lg"
+          >
+            <motion.p variants={fadeUp}>
+              Привет! Меня зовут Ксения Климина — декоратор из Уфы. Люблю свадьбы, в которых каждая деталь несёт смысл и рассказывает историю о Вас.
+            </motion.p>
+            <motion.p variants={fadeUp}>
+              Мой подход — это слушать, понимать и предлагать то, что вам подойдет. Люблю узнавать вашу историю любви и вносить это лёгкими акцентами в декор, как ненавязчивый намёк.
+            </motion.p>
+            <motion.p variants={fadeUp} className="font-body-serif text-xl md:text-2xl italic text-foreground/85">
+              Я работаю в различных стилях: от классической свадьбы до смелых идей со шкафами и бочками. Ценю необычные сочетания и нестандартные решения, которые приятно удивят Вас и Ваших гостей.
+            </motion.p>
+          </motion.div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6, duration: 0.5 }}
-          className="mt-16 flex flex-col gap-3"
-        >
-          <Link href="/portfolio">
-            <button className="w-full py-4 rounded-xl bg-card border border-border text-card-foreground font-medium text-sm tracking-wide uppercase hover:border-muted-foreground/40 transition-all duration-200">
-              Посмотреть портфолио
-            </button>
-          </Link>
-          <Link href="/calculator">
-            <button className="w-full py-4 rounded-xl bg-primary text-primary-foreground font-semibold text-sm tracking-wide uppercase hover:bg-primary/85 transition-all duration-200 hover:shadow-lg hover:shadow-primary/20">
-              Рассчитать стоимость декора
-            </button>
-          </Link>
-        </motion.div>
-      </div>
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.3 }}
+            className="mt-14 flex flex-col gap-3 max-w-sm mx-auto"
+          >
+            <Link href="/portfolio">
+              <button className="w-full py-4 rounded-xl bg-card border border-border text-card-foreground font-medium text-sm tracking-[0.2em] uppercase hover:border-muted-foreground/40 transition-all duration-200">
+                Посмотреть портфолио
+              </button>
+            </Link>
+            <Link href="/calculator">
+              <button className="w-full py-4 rounded-xl bg-primary text-primary-foreground font-semibold text-sm tracking-[0.2em] uppercase hover:bg-primary/85 transition-all duration-200 hover:shadow-lg hover:shadow-primary/20">
+                Рассчитать стоимость
+              </button>
+            </Link>
+          </motion.div>
+        </div>
+      </section>
     </div>
   );
 }

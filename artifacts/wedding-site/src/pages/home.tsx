@@ -1,145 +1,190 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Phone } from "lucide-react";
-import { SiInstagram, SiWhatsapp, SiTelegram, SiVk } from "react-icons/si";
+import { SiInstagram, SiWhatsapp, SiTelegram } from "react-icons/si";
 import { Link } from "wouter";
 
 const PHONE = "+7 (996) 104-09-63";
 const PHONE_HREF = "tel:+79961040963";
 
 const socialLinks = [
-  {
-    id: "instagram",
-    label: "Инстаграм",
-    href: "https://www.instagram.com/ksenia_klimina_decor?igsh=MzRlODBiNWFlZA==",
-    Icon: SiInstagram,
-  },
-  {
-    id: "whatsapp",
-    label: "WhatsApp",
-    href: "https://wa.me/79961040963",
-    Icon: SiWhatsapp,
-  },
-  {
-    id: "telegram",
-    label: "Telegram",
-    href: "https://t.me/ksenia_klimina_decor",
-    Icon: SiTelegram,
-  },
-  {
-    id: "vk",
-    label: "ВКонтакте",
-    href: "https://vk.ru/ksyuta_k",
-    Icon: SiVk,
-  },
+  { id: "whatsapp", href: "https://wa.me/79961040963", Icon: SiWhatsapp, label: "WhatsApp" },
+  { id: "telegram", href: "https://t.me/ksenia_klimina_decor", Icon: SiTelegram, label: "Telegram" },
+  { id: "instagram", href: "https://www.instagram.com/ksenia_klimina_decor?igsh=MzRlODBiNWFlZA==", Icon: SiInstagram, label: "Instagram" },
 ];
 
-const container = {
-  hidden: { opacity: 0 },
-  visible: { opacity: 1, transition: { staggerChildren: 0.08 } },
+const fadeUp = {
+  hidden: { opacity: 0, y: 18 },
+  visible: { opacity: 1, y: 0 },
 };
-
-const item = {
-  hidden: { opacity: 0, y: 24 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.55 } },
-};
-
-const btnNeutral =
-  "flex items-center gap-4 w-full px-5 py-4 rounded-xl bg-card border border-border text-card-foreground font-medium text-sm transition-all duration-200 hover:shadow-lg hover:scale-[1.01] hover:border-muted-foreground/40";
 
 export default function ContactsPage() {
   const [phoneRevealed, setPhoneRevealed] = useState(false);
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center py-20 px-6">
-      <motion.div
-        className="w-full max-w-sm mx-auto"
-        variants={container}
-        initial="hidden"
-        animate="visible"
-      >
-        <motion.div variants={item} className="text-center mb-12">
-          <h1 className="font-serif text-5xl md:text-6xl text-foreground mb-1 tracking-tight">
-            Ксения
+    <div className="flex flex-col">
+      {/* HERO with full photo + text overlay */}
+      <section className="relative w-full h-[100svh] overflow-hidden flex flex-col">
+        <img
+          src="/hero-decor.jpeg"
+          alt="Свадебный декор"
+          className="absolute inset-0 w-full h-full object-cover object-[center_30%]"
+        />
+        {/* darkening gradient for text legibility — darker top & bottom, soft band in middle */}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/30 to-black/85" />
+        <div className="absolute inset-x-0 top-1/3 h-1/3 bg-black/30 backdrop-blur-[1px]" />
+        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/80 to-transparent" />
+
+        {/* Top text */}
+        <motion.div
+          initial={{ opacity: 0, y: -20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.6, delay: 0.05 }}
+          className="relative z-10 pt-14 md:pt-20 px-6 text-center"
+        >
+          <h1 className="font-display text-white uppercase tracking-[0.18em] text-xl sm:text-2xl md:text-4xl drop-shadow-[0_2px_20px_rgba(0,0,0,0.9)] leading-tight">
+            Свадебный декор
+            <br />
+            <span className="text-2xl sm:text-3xl md:text-5xl tracking-[0.35em]">Уфа</span>
           </h1>
-          <h1 className="font-serif text-5xl md:text-6xl text-primary mb-4 tracking-tight">
-            Климина
-          </h1>
-          <div className="w-12 h-px bg-primary mx-auto mb-6" />
-          <motion.div variants={item} className="flex justify-center mb-6">
-            <img
-              src="/photo.jpeg"
-              alt="Ксения Климина"
-              className="w-48 h-48 md:w-56 md:h-56 rounded-2xl object-cover object-top border border-border shadow-xl"
-            />
-          </motion.div>
-          <p className="text-muted-foreground text-xs tracking-[0.2em] uppercase mb-6">
-            Свадебный декоратор · Уфа
-          </p>
-          <p className="text-foreground/70 font-serif text-lg italic leading-relaxed">
-            Создаю атмосферные свадьбы, в которых каждая деталь рассказывает вашу историю
+        </motion.div>
+
+        {/* Middle text */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.7, delay: 0.2 }}
+          className="relative z-10 flex-1 flex items-center justify-center px-6"
+        >
+          <p className="max-w-md mx-auto text-center text-white font-body-serif text-base sm:text-lg md:text-2xl leading-snug italic [text-shadow:_0_2px_12px_rgba(0,0,0,0.95),_0_0_30px_rgba(0,0,0,0.7)]">
+            Создаём атмосферные свадьбы,<br />
+            в которых каждая деталь<br />
+            рассказывает вашу историю
           </p>
         </motion.div>
 
-        <div className="flex flex-col gap-3 mb-6">
-          {/* Social links */}
-          {socialLinks.map(({ id, label, href, Icon }) => (
-            <motion.a
-              key={id}
-              href={href}
-              target="_blank"
-              rel="noopener noreferrer"
-              variants={item}
-              className={btnNeutral}
-              data-testid={`link-${id}`}
-            >
-              <Icon size={18} className="shrink-0 text-muted-foreground" />
-              <span>{label}</span>
-            </motion.a>
-          ))}
+        {/* Bottom year */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.4 }}
+          className="relative z-10 pb-8 md:pb-14 px-6 text-center"
+        >
+          <p className="inline-block font-display text-white uppercase tracking-[0.45em] text-xs sm:text-sm md:text-base px-5 py-2 rounded-full bg-black/55 backdrop-blur-sm">
+            2021 — 2026
+          </p>
+        </motion.div>
+      </section>
 
-          {/* Phone: click to reveal */}
-          <motion.div variants={item}>
+      {/* Below hero: name, socials, page CTAs */}
+      <section className="px-6 py-14 md:py-20">
+        <div className="max-w-sm mx-auto flex flex-col items-center">
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            variants={fadeUp}
+            transition={{ duration: 0.6 }}
+            className="text-center mb-10"
+          >
+            <h2 className="font-display text-3xl md:text-4xl text-foreground uppercase tracking-[0.18em]">
+              Ксения <span className="text-primary">Климина</span>
+            </h2>
+            <div className="w-12 h-px bg-primary mx-auto mt-4 mb-4" />
+            <p className="text-muted-foreground text-[11px] tracking-[0.3em] uppercase">
+              Свадебный декоратор
+            </p>
+          </motion.div>
+
+          {/* Circular social icons */}
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            variants={{ hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.1 } } }}
+            className="flex items-center justify-center gap-5 mb-8"
+          >
+            {socialLinks.map(({ id, href, Icon, label }) => (
+              <motion.a
+                key={id}
+                variants={fadeUp}
+                transition={{ duration: 0.4 }}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={label}
+                className="w-14 h-14 rounded-full bg-black border border-white/15 flex items-center justify-center transition-all duration-300 hover:scale-110 hover:border-primary/60 hover:shadow-[0_0_20px_rgba(228,82,124,0.35)]"
+                data-testid={`link-${id}`}
+              >
+                <Icon size={22} className="text-white" />
+              </motion.a>
+            ))}
+          </motion.div>
+
+          {/* Phone reveal — small pill */}
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.3 }}
+            className="mb-10"
+          >
             {phoneRevealed ? (
-              <a href={PHONE_HREF} className={btnNeutral} data-testid="link-phone">
-                <Phone size={18} className="shrink-0 text-muted-foreground" />
+              <a
+                href={PHONE_HREF}
+                className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-card border border-border text-sm text-foreground hover:border-muted-foreground/40 transition-all"
+                data-testid="link-phone"
+              >
+                <Phone size={14} className="text-muted-foreground" />
                 <span>{PHONE}</span>
               </a>
             ) : (
               <button
                 onClick={() => setPhoneRevealed(true)}
-                className={`${btnNeutral} cursor-pointer`}
+                className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-card border border-border text-sm text-foreground hover:border-muted-foreground/40 transition-all cursor-pointer"
                 data-testid="link-phone"
               >
-                <Phone size={18} className="shrink-0 text-muted-foreground" />
+                <Phone size={14} className="text-muted-foreground" />
                 <span>Позвонить</span>
               </button>
             )}
           </motion.div>
-        </div>
 
-        {/* Navigation buttons */}
-        <motion.div variants={item} className="flex flex-col gap-3">
-          <Link href="/portfolio">
-            <button className={`${btnNeutral} justify-center`} data-testid="button-portfolio">
-              Портфолио
-            </button>
-          </Link>
-          <Link href="/request">
-            <button className={`${btnNeutral} justify-center`} data-testid="button-request">
-              Оставить заявку
-            </button>
-          </Link>
-          <Link href="/calculator">
-            <button
-              className="w-full py-4 rounded-xl bg-primary text-primary-foreground font-semibold text-sm tracking-wide uppercase hover:bg-primary/85 transition-all duration-200 hover:shadow-lg hover:shadow-primary/20"
-              data-testid="button-calculator"
-            >
-              Рассчитать стоимость декора
-            </button>
-          </Link>
-        </motion.div>
-      </motion.div>
+          {/* Page CTAs */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.4 }}
+            className="w-full flex flex-col gap-3"
+          >
+            <Link href="/portfolio">
+              <button
+                className="w-full py-4 rounded-xl bg-card border border-border text-card-foreground font-medium text-sm tracking-[0.2em] uppercase hover:border-muted-foreground/40 transition-all duration-200"
+                data-testid="button-portfolio"
+              >
+                Портфолио
+              </button>
+            </Link>
+            <Link href="/request">
+              <button
+                className="w-full py-4 rounded-xl bg-card border border-border text-card-foreground font-medium text-sm tracking-[0.2em] uppercase hover:border-muted-foreground/40 transition-all duration-200"
+                data-testid="button-request"
+              >
+                Оставить заявку
+              </button>
+            </Link>
+            <Link href="/calculator">
+              <button
+                className="w-full py-4 rounded-xl bg-primary text-primary-foreground font-semibold text-sm tracking-[0.2em] uppercase hover:bg-primary/85 transition-all duration-200 hover:shadow-lg hover:shadow-primary/20"
+                data-testid="button-calculator"
+              >
+                Рассчитать стоимость
+              </button>
+            </Link>
+          </motion.div>
+        </div>
+      </section>
     </div>
   );
 }

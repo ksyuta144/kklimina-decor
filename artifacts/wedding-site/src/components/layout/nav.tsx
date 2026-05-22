@@ -39,7 +39,13 @@ export function Nav() {
       {/* Desktop: fixed left sidebar */}
       <aside className="hidden md:flex fixed left-0 top-0 h-full w-48 flex-col z-50 bg-sidebar border-r border-sidebar-border">
         <div className="px-4 pt-5 pb-4 border-b border-sidebar-border flex items-center justify-center">
-          <img src="/logo.png" alt="Klimina Decor Studio" className="h-16 w-auto object-contain" />
+          <Link href="/">
+            <div
+              className="logo-pink h-16 w-32 cursor-pointer"
+              role="img"
+              aria-label="Klimina Decor Studio"
+            />
+          </Link>
         </div>
         <div className="p-3 pt-5">
           <button
@@ -58,7 +64,9 @@ export function Nav() {
 
       {/* Mobile: top bar with logo + hamburger */}
       <header className="md:hidden fixed top-0 left-0 right-0 z-50 bg-sidebar border-b border-sidebar-border flex items-center justify-between px-4 h-14">
-        <img src="/logo.png" alt="Klimina Decor Studio" className="h-9 w-auto object-contain" />
+        <Link href="/">
+          <div className="logo-pink h-10 w-20 cursor-pointer" role="img" aria-label="Klimina Decor Studio" />
+        </Link>
         <button
           onClick={() => setOpen(true)}
           className="p-2 rounded-lg text-muted-foreground hover:text-foreground transition-colors"
@@ -79,7 +87,7 @@ export function Nav() {
         className={`fixed top-0 left-0 h-full w-64 bg-sidebar border-r border-sidebar-border z-[70] flex flex-col shadow-2xl transition-transform duration-300 ${open ? "translate-x-0" : "-translate-x-full"}`}
       >
         <div className="flex items-center justify-between px-5 py-4 border-b border-sidebar-border">
-          <img src="/logo.png" alt="Klimina Decor Studio" className="h-12 w-auto object-contain" />
+          <div className="logo-pink h-12 w-24" role="img" aria-label="Klimina Decor Studio" />
           <button
             onClick={() => setOpen(false)}
             className="p-1 rounded-lg text-muted-foreground hover:text-foreground transition-colors"

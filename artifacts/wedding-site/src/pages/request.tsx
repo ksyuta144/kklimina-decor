@@ -270,21 +270,21 @@ export default function RequestPage() {
 
                     {submitError && <p className="text-sm text-destructive text-center">{submitError}</p>}
 
-                    <Button
+                    <button
                       type="submit"
                       disabled={submitting || !consentGiven}
-                      className="w-full py-6 text-base font-semibold rounded-xl tracking-wide gap-2"
+                      className="w-full py-4 rounded-xl bg-card border border-border text-card-foreground font-medium text-sm tracking-[0.2em] uppercase hover:border-muted-foreground/40 transition-all duration-200 flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
                       data-testid="button-submit-request"
                     >
                       {submitting ? (
                         <>
-                          <span className="w-4 h-4 border-2 border-primary-foreground/40 border-t-primary-foreground rounded-full animate-spin" />
+                          <span className="w-4 h-4 border-2 border-muted-foreground/40 border-t-foreground rounded-full animate-spin" />
                           Отправляем...
                         </>
                       ) : (
                         <><Send className="w-4 h-4" /> Отправить заявку</>
                       )}
-                    </Button>
+                    </button>
                   </form>
                 </Form>
               )}
