@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Heart, Upload, X, Lock, Trash2, ImagePlus, Send } from "lucide-react";
 import { Link } from "wouter";
+import { buildEstimateData, type CalcState } from "@/lib/generateExcel";
 
 const formSchema = z.object({
   name: z.string().min(2, "Введите ваше имя"),
@@ -200,15 +201,20 @@ export default function PortfolioSection() {
     setSubmitError(null);
     try {
       let estimate = null;
+      let estimateData = null;
       try {
         const stored = sessionStorage.getItem("estimateData");
-        if (stored) estimate = JSON.parse(stored);
+        if (stored) {
+          const calcState = JSON.parse(stored) as CalcState;
+          estimate = calcState;
+          estimateData = buildEstimateData(calcState);
+        }
       } catch {}
 
       await fetch("/api/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, estimate }),
+        body: JSON.stringify({ ...data, estimate, estimateData }),
       });
 
       sessionStorage.removeItem("estimateData");

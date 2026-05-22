@@ -15,7 +15,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { downloadEstimateExcel, buildTelegramEstimate, type CalcState } from "@/lib/generateExcel";
+import { downloadEstimateExcel, buildTelegramEstimate, buildEstimateData, type CalcState } from "@/lib/generateExcel";
 
 const fmt = (n: number) => n.toLocaleString("ru-RU") + " \u20BD";
 
@@ -267,9 +267,13 @@ export default function CalculatorSection() {
     furChairs, furSofas, furCarpets, furArmchairs, furLamps, furTables,
   });
 
-  const handleDownloadExcel = () => {
+  const handleDownloadExcel = async () => {
     if (!hasActive || grandTotal === 0) return;
-    downloadEstimateExcel(getCalcState());
+    try {
+      await downloadEstimateExcel(getCalcState());
+    } catch {
+      // silently fail - user will see no download
+    }
   };
 
   const handleQuickSend = async (e: React.FormEvent) => {
@@ -278,7 +282,9 @@ export default function CalculatorSection() {
     setQuickSubmitting(true);
     setQuickError("");
     try {
-      const estimate = buildTelegramEstimate(getCalcState());
+      const state = getCalcState();
+      const estimate = buildTelegramEstimate(state);
+      const estimateData = buildEstimateData(state);
       await fetch("/api/lead", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -288,6 +294,7 @@ export default function CalculatorSection() {
           source: "calculator",
           estimateText: estimate.text,
           grandTotal: estimate.grandTotal,
+          estimateData,
         }),
       });
       setQuickSubmitted(true);

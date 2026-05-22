@@ -66,7 +66,14 @@ export default function ContactsSection() {
           <h1 className="font-serif text-5xl md:text-6xl text-primary mb-4 tracking-tight">
             Климина
           </h1>
-          <div className="w-12 h-px bg-primary mx-auto mb-4" />
+          <div className="w-12 h-px bg-primary mx-auto mb-6" />
+          <motion.div variants={item} className="flex justify-center mb-6">
+            <img
+              src="/photo.jpeg"
+              alt="Ксения Климина"
+              className="w-48 h-48 md:w-56 md:h-56 rounded-full object-cover object-top border-2 border-primary/30 shadow-xl"
+            />
+          </motion.div>
           <p className="text-muted-foreground text-xs tracking-[0.2em] uppercase mb-6">
             Свадебный декоратор · Уфа
           </p>

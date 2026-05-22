@@ -297,70 +297,59 @@ export function buildTelegramEstimate(state: CalcState): TelegramEstimate {
   };
 }
 
-export function downloadEstimateExcel(state: CalcState): void {
-  const zones = buildZoneRows(state);
-  const decorTotal = zones.reduce((s, z) => s + z.total, 0);
+export interface EstimateData {
+  zones: { zone: string; items: { name: string; qty: number; price: number; total: number }[]; zoneTotal: number }[];
+  decorTotal: number;
+  montazh: number;
+  demontazh: number;
+  transport: number;
+  grandTotal: number;
+  date?: string;
+}
+
+export function buildEstimateData(state: CalcState): EstimateData {
+  const rawZones = buildZoneRows(state);
+  const decorTotal = rawZones.reduce((s, z) => s + z.total, 0);
   const montazh = Math.round(decorTotal * MONTAZH_PCT);
   const demontazh = Math.round(decorTotal * DEMONTAZH_PCT);
   const grandTotal = decorTotal + montazh + demontazh + TRANSPORT;
 
-  const today = new Date().toLocaleDateString("ru-RU");
-
-  type WsRow = (string | number | { v: string | number; t: string; s?: object })[];
-  const wsData: WsRow[] = [];
-
-  // Title block
-  wsData.push(["Ксения Климина — Свадебный декоратор, Уфа"]);
-  wsData.push([`Смета оформления от ${today}`]);
-  wsData.push([]);
-  wsData.push(["Позиция", "Кол-во", "Цена за ед., ₽", "Сумма, ₽"]);
-
-  for (const { zone, rows, total } of zones) {
-    if (rows.length === 0) continue;
-
-    // Zone header
-    wsData.push([zone]);
-
-    for (const row of rows) {
-      wsData.push(["  " + String(row[0]), row[1], row[2], row[3]]);
-    }
-
-    // Zone subtotal
-    wsData.push(["", "", `Итого: ${zone}`, total]);
-    wsData.push([]);
-  }
-
-  // Decor total
-  wsData.push([]);
-  wsData.push(["", "", "ИТОГО за декор", decorTotal]);
-  wsData.push([
-    "",
-    "",
-    "Монтаж (20% от суммы декора)",
+  return {
+    zones: rawZones.map(({ zone, rows, total }) => ({
+      zone,
+      items: rows.map((r) => ({
+        name: String(r[0]).trim(),
+        qty: r[1] as number,
+        price: r[2] as number,
+        total: r[3] as number,
+      })),
+      zoneTotal: total,
+    })),
+    decorTotal,
     montazh,
-  ]);
-  wsData.push([
-    "",
-    "",
-    "Демонтаж (10% от суммы декора)",
     demontazh,
-  ]);
-  wsData.push(["", "", "Транспортные расходы", TRANSPORT]);
-  wsData.push([]);
-  wsData.push(["", "", "ИТОГОВАЯ СТОИМОСТЬ", grandTotal]);
+    transport: TRANSPORT,
+    grandTotal,
+    date: new Date().toLocaleDateString("ru-RU"),
+  };
+}
 
-  const ws = XLSX.utils.aoa_to_sheet(wsData);
+export async function downloadEstimateExcel(state: CalcState): Promise<void> {
+  const data = buildEstimateData(state);
 
-  // Column widths
-  ws["!cols"] = [
-    { wch: 55 },
-    { wch: 10 },
-    { wch: 32 },
-    { wch: 16 },
-  ];
+  const res = await fetch("/api/estimate/excel", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
 
-  const wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, "Смета");
+  if (!res.ok) throw new Error("Ошибка генерации файла");
 
-  XLSX.writeFile(wb, "smeta-dekor-klimina.xlsx");
+  const blob = await res.blob();
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "smeta-dekor-klimina.xlsx";
+  a.click();
+  URL.revokeObjectURL(url);
 }

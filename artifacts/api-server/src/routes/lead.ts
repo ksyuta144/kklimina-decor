@@ -1,4 +1,5 @@
 import { Router, type IRouter, type Request, type Response } from "express";
+import { generateExcelBuffer, type EstimateData } from "../lib/generateExcel";
 
 const router: IRouter = Router();
 
@@ -20,11 +21,45 @@ async function sendTelegramMessage(text: string): Promise<boolean> {
   const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      chat_id: CHAT_ID,
-      text,
-      parse_mode: "HTML",
-    }),
+    body: JSON.stringify({ chat_id: CHAT_ID, text, parse_mode: "HTML" }),
+  });
+  return res.ok;
+}
+
+async function sendTelegramDocument(
+  fileBuffer: Buffer,
+  filename: string,
+  caption: string,
+): Promise<boolean> {
+  if (!BOT_TOKEN || !CHAT_ID) return false;
+
+  const boundary = "----FormBoundary" + Math.random().toString(36).slice(2);
+  const parts: Buffer[] = [];
+
+  const addField = (name: string, value: string) => {
+    parts.push(
+      Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="${name}"\r\n\r\n${value}\r\n`),
+    );
+  };
+
+  addField("chat_id", CHAT_ID);
+  addField("caption", caption);
+  addField("parse_mode", "HTML");
+
+  const mimeType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+  parts.push(
+    Buffer.from(
+      `--${boundary}\r\nContent-Disposition: form-data; name="document"; filename="${filename}"\r\nContent-Type: ${mimeType}\r\n\r\n`,
+    ),
+  );
+  parts.push(fileBuffer);
+  parts.push(Buffer.from(`\r\n--${boundary}--\r\n`));
+
+  const body = Buffer.concat(parts);
+  const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendDocument`, {
+    method: "POST",
+    headers: { "Content-Type": `multipart/form-data; boundary=${boundary}` },
+    body,
   });
   return res.ok;
 }
@@ -44,12 +79,12 @@ router.post("/lead", async (req: Request, res: Response) => {
       budget,
       comment,
       estimate,
+      estimateData,
     } = req.body || {};
 
     let message: string;
 
     if (source === "calculator" && estimateText) {
-      // Quick send from calculator — only name + phone + full estimate breakdown
       const fmt = (n: number) => n.toLocaleString("ru-RU") + " ₽";
       message =
         `🌸 <b>Смета из калькулятора!</b>\n\n` +
@@ -59,7 +94,6 @@ router.post("/lead", async (req: Request, res: Response) => {
         `\n📋 <b>Состав сметы:</b>` +
         `\n${estimateText}`;
     } else {
-      // Full form submission
       const zonesText =
         decorZones && decorZones.length > 0 ? decorZones.join(", ") : "не указаны";
 
@@ -87,7 +121,29 @@ router.post("/lead", async (req: Request, res: Response) => {
         estimateSuffix;
     }
 
-    await sendTelegramMessage(message);
+    // Try to generate and send Excel if estimateData is provided
+    const hasEstimate = estimateData && Array.isArray(estimateData.zones) && estimateData.zones.length > 0;
+
+    if (hasEstimate) {
+      const excelData: EstimateData = {
+        ...estimateData,
+        clientName: name,
+        clientPhone: contact,
+        date: new Date().toLocaleDateString("ru-RU"),
+      };
+
+      try {
+        const buffer = await generateExcelBuffer(excelData);
+        const caption = `📊 Смета: ${name || "клиент"} · ${weddingDate || new Date().toLocaleDateString("ru-RU")}`;
+        await sendTelegramDocument(buffer, "smeta-dekor-klimina.xlsx", caption);
+      } catch (excelErr) {
+        req.log.warn({ excelErr }, "Failed to generate/send Excel, sending text only");
+      }
+
+      await sendTelegramMessage(message);
+    } else {
+      await sendTelegramMessage(message);
+    }
 
     req.log.info({ contact, source: source || "form" }, "Lead submitted");
     res.json({ success: true });
