@@ -6,6 +6,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Minus, Plus, RefreshCw, ArrowDown, Send, CheckCircle2 } from "lucide-react";
+import { SiTelegram } from "react-icons/si";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
@@ -699,11 +700,12 @@ export default function CalculatorSection() {
                     <p className="text-xs text-muted-foreground text-center pt-2 leading-relaxed">
                       Для получения полной сметы — оставьте заявку или{" "}
                       <a
-                        href="https://wa.me/79876543210"
+                        href="https://t.me/ksenia_klimina_decor"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-primary underline underline-offset-2 hover:opacity-80 transition-opacity"
+                        className="inline-flex items-center gap-1 text-[#2AABEE] hover:opacity-80 transition-opacity font-medium"
                       >
+                        <SiTelegram size={13} />
                         напишите мне
                       </a>
                     </p>
