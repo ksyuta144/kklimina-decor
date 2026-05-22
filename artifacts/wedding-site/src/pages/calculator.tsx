@@ -137,6 +137,7 @@ export default function CalculatorSection() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [quickName, setQuickName] = useState("");
   const [quickPhone, setQuickPhone] = useState("");
+  const [quickConsent, setQuickConsent] = useState(false);
   const [quickSubmitting, setQuickSubmitting] = useState(false);
   const [quickSubmitted, setQuickSubmitted] = useState(false);
   const [quickError, setQuickError] = useState("");
@@ -664,6 +665,7 @@ export default function CalculatorSection() {
                             setQuickError("");
                             setQuickName("");
                             setQuickPhone("");
+                            setQuickConsent(false);
                             setDialogOpen(true);
                           } else {
                             const el = document.getElementById("portfolio");
@@ -760,12 +762,29 @@ export default function CalculatorSection() {
                   className="rounded-xl"
                 />
               </div>
+              <div className="flex items-start gap-2.5">
+                <Checkbox
+                  id="quick-consent"
+                  checked={quickConsent}
+                  onCheckedChange={(v) => setQuickConsent(!!v)}
+                  className="mt-0.5 shrink-0"
+                />
+                <label htmlFor="quick-consent" className="text-xs text-muted-foreground leading-relaxed cursor-pointer">
+                  Я согласен(а) с{" "}
+                  <a href="/privacy" target="_blank" rel="noopener noreferrer"
+                    className="text-primary underline underline-offset-2 hover:text-primary/80">
+                    политикой конфиденциальности
+                  </a>{" "}
+                  и даю согласие на обработку персональных данных
+                </label>
+              </div>
+
               {quickError && (
                 <p className="text-sm text-destructive">{quickError}</p>
               )}
               <Button
                 type="submit"
-                disabled={quickSubmitting || !quickName.trim() || !quickPhone.trim()}
+                disabled={quickSubmitting || !quickName.trim() || !quickPhone.trim() || !quickConsent}
                 className="w-full rounded-xl py-5 font-semibold gap-2"
               >
                 {quickSubmitting ? (

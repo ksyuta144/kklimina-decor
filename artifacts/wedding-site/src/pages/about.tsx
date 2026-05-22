@@ -11,6 +11,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Heart, Upload, X, Lock, Trash2, ImagePlus, Send } from "lucide-react";
+import { Link } from "wouter";
 
 const formSchema = z.object({
   name: z.string().min(2, "Введите ваше имя"),
@@ -63,6 +64,7 @@ export default function PortfolioSection() {
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [consentGiven, setConsentGiven] = useState(false);
   const [photos, setPhotos] = useState<PortfolioPhoto[]>([]);
   const [adminOpen, setAdminOpen] = useState(false);
   const [adminPin, setAdminPin] = useState("");
@@ -569,10 +571,28 @@ export default function PortfolioSection() {
                       )}
                     />
 
+                    <div className="flex items-start gap-2.5 pt-1">
+                      <Checkbox
+                        id="consent-form"
+                        checked={consentGiven}
+                        onCheckedChange={(v) => setConsentGiven(!!v)}
+                        className="mt-0.5 shrink-0"
+                      />
+                      <label htmlFor="consent-form" className="text-xs text-muted-foreground leading-relaxed cursor-pointer">
+                        Я согласен(а) с{" "}
+                        <Link href="/privacy">
+                          <span className="text-primary underline underline-offset-2 hover:text-primary/80">
+                            политикой конфиденциальности
+                          </span>
+                        </Link>{" "}
+                        и даю согласие на обработку персональных данных
+                      </label>
+                    </div>
+
                     {submitError && (
                       <p className="text-sm text-destructive text-center">{submitError}</p>
                     )}
-                    <Button type="submit" disabled={submitting} className="w-full py-6 text-base font-semibold rounded-xl tracking-wide gap-2" data-testid="button-submit-request">
+                    <Button type="submit" disabled={submitting || !consentGiven} className="w-full py-6 text-base font-semibold rounded-xl tracking-wide gap-2" data-testid="button-submit-request">
                       {submitting ? (
                         <>
                           <span className="w-4 h-4 border-2 border-primary-foreground/40 border-t-primary-foreground rounded-full animate-spin" />
