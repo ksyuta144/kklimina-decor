@@ -1,11 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { PRICES } from "@/config/prices";
 import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Minus, Plus, RefreshCw, ArrowDown, FileDown, Send, CheckCircle2 } from "lucide-react";
+import { Minus, Plus, RefreshCw, ArrowDown, Send, CheckCircle2 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
@@ -15,7 +15,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { downloadEstimateExcel, buildTelegramEstimate, buildEstimateData, type CalcState } from "@/lib/generateExcel";
+import { buildTelegramEstimate, buildEstimateData, type CalcState } from "@/lib/generateExcel";
 
 const fmt = (n: number) => n.toLocaleString("ru-RU") + " \u20BD";
 
@@ -267,14 +267,18 @@ export default function CalculatorSection() {
     furChairs, furSofas, furCarpets, furArmchairs, furLamps, furTables,
   });
 
-  const handleDownloadExcel = async () => {
-    if (!hasActive || grandTotal === 0) return;
-    try {
-      await downloadEstimateExcel(getCalcState());
-    } catch {
-      // silently fail - user will see no download
-    }
-  };
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(false);
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.05 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
 
   const handleQuickSend = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -315,7 +319,7 @@ export default function CalculatorSection() {
   };
 
   return (
-    <div className="py-20 px-6 pb-36 md:pb-20">
+    <div ref={sectionRef} className="py-20 px-6 pb-36 md:pb-20">
       <div className="container mx-auto max-w-5xl">
         <div className="text-center mb-12">
           <p className="text-xs text-primary tracking-[0.3em] uppercase mb-3">Цены</p>
@@ -685,15 +689,6 @@ export default function CalculatorSection() {
                       </Button>
                       <Button
                         variant="outline"
-                        onClick={handleDownloadExcel}
-                        disabled={!hasActive || grandTotal === 0}
-                        className="w-full rounded-xl text-sm"
-                        data-testid="button-download-excel"
-                      >
-                        <FileDown className="mr-2 w-3.5 h-3.5" /> Скачать смету
-                      </Button>
-                      <Button
-                        variant="outline"
                         onClick={resetAll}
                         className="w-full rounded-xl text-sm"
                         data-testid="button-reset"
@@ -701,6 +696,17 @@ export default function CalculatorSection() {
                         <RefreshCw className="mr-2 w-3 h-3" /> Сбросить расчёт
                       </Button>
                     </div>
+                    <p className="text-xs text-muted-foreground text-center pt-2 leading-relaxed">
+                      Для получения полной сметы — оставьте заявку или{" "}
+                      <a
+                        href="https://wa.me/79876543210"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-primary underline underline-offset-2 hover:opacity-80 transition-opacity"
+                      >
+                        напишите мне
+                      </a>
+                    </p>
                   </div>
                 </CardContent>
               </Card>
@@ -712,13 +718,15 @@ export default function CalculatorSection() {
           </div>
         </div>
 
-        {/* Mobile sticky summary */}
-        <div className="lg:hidden fixed bottom-16 left-0 right-0 px-4 pb-2 bg-background/95 backdrop-blur-sm border-t border-border z-40">
-          <div className="flex items-center justify-between py-3">
-            <span className="text-xs text-muted-foreground">Предварительный итог:</span>
-            <span className="font-serif text-xl font-bold text-primary">{fmt(grandTotal)}</span>
+        {/* Mobile sticky summary — only visible when calculator section is in view */}
+        {inView && (
+          <div className="lg:hidden fixed bottom-0 left-0 right-0 px-4 pb-safe bg-background/95 backdrop-blur-sm border-t border-border z-40">
+            <div className="flex items-center justify-between py-3">
+              <span className="text-xs text-muted-foreground">Предварительный итог:</span>
+              <span className="font-serif text-xl font-bold text-primary">{fmt(grandTotal)}</span>
+            </div>
           </div>
-        </div>
+        )}
 
       </div>
 

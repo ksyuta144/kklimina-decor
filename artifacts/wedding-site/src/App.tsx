@@ -16,7 +16,7 @@ function MainLayout() {
     <div className="flex min-h-screen bg-background flex-col">
       <div className="flex flex-1">
         <Nav />
-        <main className="flex-1 md:ml-48 pb-20 md:pb-0">
+        <main className="flex-1 md:ml-48 pb-0">
           <section id="contacts" className="min-h-screen">
             <ContactsSection />
           </section>
