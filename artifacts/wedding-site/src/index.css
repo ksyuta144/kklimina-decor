@@ -15,6 +15,20 @@
   font-style: normal;
   font-display: swap;
 }
+@font-face {
+  font-family: 'SC Jurere';
+  src: url('/fonts/SC-Jurere-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Denistina';
+  src: url('/fonts/Denistina-Normal.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
 
@@ -73,9 +87,9 @@
   --color-sidebar-ring: hsl(var(--sidebar-ring));
 
   --font-sans: 'Montserrat', sans-serif;
-  --font-serif: 'Doppelganger RUS', 'Doppelganger Display', 'Cormorant Garamond', serif;
-  --font-display: 'Doppelganger RUS', 'Doppelganger Display', serif;
-  --font-body-serif: 'Doppelganger RUS', 'Doppelganger Display', 'Cormorant Garamond', serif;
+  --font-serif: 'SC Jurere', 'Doppelganger RUS', 'Cormorant Garamond', serif;
+  --font-display: 'SC Jurere', 'Doppelganger RUS', serif;
+  --font-body-serif: 'Denistina', 'Cormorant Garamond', serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 
   --radius-sm: calc(var(--radius) - 4px);
@@ -263,11 +277,11 @@
   }
 
   .font-display {
-    font-family: 'Doppelganger RUS', 'Doppelganger Display', serif;
+    font-family: 'SC Jurere', 'Doppelganger RUS', serif;
     letter-spacing: 0.04em;
   }
   .font-body-serif {
-    font-family: 'Doppelganger RUS', 'Doppelganger Display', serif;
+    font-family: 'Denistina', 'Cormorant Garamond', serif;
   }
   .logo-pink {
     background-color: hsl(var(--primary));
