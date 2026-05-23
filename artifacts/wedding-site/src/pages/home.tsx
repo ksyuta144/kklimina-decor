@@ -1,27 +1,41 @@
+import { useState } from "react";
 import { motion } from "framer-motion";
-import { SiTelegram, SiVk } from "react-icons/si";
+import { Phone } from "lucide-react";
+import { SiInstagram, SiWhatsapp, SiTelegram, SiVk } from "react-icons/si";
 import { Link } from "wouter";
+
+const PHONE = "+7 (996) 104-09-63";
+const PHONE_HREF = "tel:+79961040963";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 18 },
   visible: { opacity: 1, y: 0 },
 };
 
+const allSocials = [
+  { id: "whatsapp", href: "https://wa.me/79961040963", Icon: SiWhatsapp, label: "WhatsApp" },
+  { id: "telegram", href: "https://t.me/ksenia_klimina_decor", Icon: SiTelegram, label: "Telegram" },
+  { id: "instagram", href: "https://www.instagram.com/ksenia_klimina_decor?igsh=MzRlODBiNWFlZA==", Icon: SiInstagram, label: "Instagram" },
+  { id: "vk", href: "https://vk.ru/ksyuta_k", Icon: SiVk, label: "ВКонтакте" },
+];
+
 export default function HomePage() {
+  const [phoneRevealed, setPhoneRevealed] = useState(false);
+
   return (
     <div className="relative flex flex-col">
-      {/* HERO — poster style on olive curtain */}
+      {/* HERO — poster style on red curtain */}
       <section className="relative w-full min-h-[100svh] overflow-hidden flex flex-col">
         <img
-          src="/hero-curtain.webp"
+          src="/hero-red.jpeg"
           alt=""
           aria-hidden="true"
           className="absolute inset-0 w-full h-full object-cover object-center"
         />
-        <div className="absolute inset-0 bg-black/25" />
+        <div className="absolute inset-0 bg-black/30" />
 
         <div className="relative z-10 flex-1 flex flex-col items-center px-6 pt-10 md:pt-16 pb-28 md:pb-32 text-center">
-          {/* Logo */}
+          {/* Logo (pink fuchsia mask) */}
           <motion.div
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -81,7 +95,7 @@ export default function HomePage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.7, delay: 0.7 }}
-            className="font-body-serif text-white/80 italic text-sm sm:text-base md:text-lg leading-relaxed mt-7 md:mt-9 max-w-md [text-shadow:_0_1px_10px_rgba(0,0,0,0.6)]"
+            className="font-body-serif text-white/85 text-sm sm:text-base md:text-lg leading-relaxed mt-7 md:mt-9 max-w-md [text-shadow:_0_1px_10px_rgba(0,0,0,0.6)]"
           >
             Создаём концептуальные свадьбы для пар, которым важны эмоции,
             глубина и ощущение «это точно про нас».
@@ -98,12 +112,12 @@ export default function HomePage() {
           </motion.p>
         </div>
 
-        {/* Bottom-right pink action buttons (TG + VK) */}
+        {/* Side pink action buttons (TG + VK) — only over the hero */}
         <motion.div
           initial={{ opacity: 0, scale: 0.85 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.5, delay: 1 }}
-          className="fixed bottom-5 right-5 md:bottom-8 md:right-8 z-30 flex flex-col gap-3"
+          className="absolute bottom-5 right-5 md:bottom-8 md:right-8 z-30 flex flex-col gap-3"
         >
           <a
             href="https://t.me/ksenia_klimina_decor"
@@ -111,7 +125,7 @@ export default function HomePage() {
             rel="noopener noreferrer"
             aria-label="Telegram"
             className="w-14 h-14 md:w-16 md:h-16 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-[0_8px_30px_rgba(228,82,124,0.45)] hover:scale-110 hover:shadow-[0_10px_40px_rgba(228,82,124,0.65)] transition-all duration-300"
-            data-testid="link-telegram"
+            data-testid="link-telegram-hero"
           >
             <SiTelegram size={26} />
           </a>
@@ -121,14 +135,14 @@ export default function HomePage() {
             rel="noopener noreferrer"
             aria-label="ВКонтакте"
             className="w-14 h-14 md:w-16 md:h-16 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-[0_8px_30px_rgba(228,82,124,0.45)] hover:scale-110 hover:shadow-[0_10px_40px_rgba(228,82,124,0.65)] transition-all duration-300"
-            data-testid="link-vk"
+            data-testid="link-vk-hero"
           >
             <SiVk size={28} />
           </a>
         </motion.div>
       </section>
 
-      {/* Page CTAs section */}
+      {/* Below hero: page CTAs */}
       <section className="px-6 py-14 md:py-20 bg-background">
         <motion.div
           initial="hidden"
@@ -171,6 +185,65 @@ export default function HomePage() {
             </button>
           </Link>
         </motion.div>
+      </section>
+
+      {/* Bottom contacts: all social icons + phone */}
+      <section className="px-6 pb-16 md:pb-24">
+        <div className="max-w-sm mx-auto flex flex-col items-center">
+          <motion.h2
+            initial={{ opacity: 0, y: 12 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+            className="font-forum uppercase tracking-[0.3em] text-foreground text-sm md:text-base mb-6"
+          >
+            Контакты
+          </motion.h2>
+
+          <motion.div
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+            variants={{ hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.08 } } }}
+            className="flex items-center justify-center gap-4 mb-6"
+          >
+            {allSocials.map(({ id, href, Icon, label }) => (
+              <motion.a
+                key={id}
+                variants={fadeUp}
+                transition={{ duration: 0.4 }}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={label}
+                className="w-12 h-12 md:w-14 md:h-14 rounded-full bg-card border border-border flex items-center justify-center text-foreground transition-all duration-300 hover:scale-110 hover:border-primary/60 hover:text-primary hover:shadow-[0_0_20px_rgba(228,82,124,0.35)]"
+                data-testid={`link-${id}`}
+              >
+                <Icon size={20} />
+              </motion.a>
+            ))}
+          </motion.div>
+
+          {phoneRevealed ? (
+            <a
+              href={PHONE_HREF}
+              className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-card border border-border text-sm text-foreground hover:border-muted-foreground/40 transition-all"
+              data-testid="link-phone"
+            >
+              <Phone size={14} className="text-muted-foreground" />
+              <span>{PHONE}</span>
+            </a>
+          ) : (
+            <button
+              onClick={() => setPhoneRevealed(true)}
+              className="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-card border border-border text-sm text-foreground hover:border-muted-foreground/40 transition-all cursor-pointer"
+              data-testid="button-phone"
+            >
+              <Phone size={14} className="text-muted-foreground" />
+              <span>Позвонить</span>
+            </button>
+          )}
+        </div>
       </section>
     </div>
   );
