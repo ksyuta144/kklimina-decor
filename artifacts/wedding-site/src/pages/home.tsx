@@ -84,7 +84,7 @@ export default function HomePage() {
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.5 }}
-            className="font-forum text-white uppercase tracking-[0.18em] text-base sm:text-lg md:text-2xl leading-[1.4] mt-6 md:mt-8 max-w-2xl [text-shadow:_0_2px_14px_rgba(0,0,0,0.55)]"
+            className="font-forum text-white uppercase tracking-[0.18em] text-2xl sm:text-3xl md:text-5xl leading-[1.4] mt-6 md:mt-8 max-w-3xl [text-shadow:_0_2px_14px_rgba(0,0,0,0.55)]"
           >
             Атмосфера, в которой
             <br /> чувствуется ваша история
@@ -95,7 +95,7 @@ export default function HomePage() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.7, delay: 0.7 }}
-            className="font-sans text-white/90 text-sm sm:text-base leading-relaxed mt-7 md:mt-9 max-w-md [text-shadow:_0_1px_10px_rgba(0,0,0,0.6)]"
+            className="font-sans text-white/90 text-[11px] sm:text-xs leading-relaxed mt-7 md:mt-9 max-w-md [text-shadow:_0_1px_10px_rgba(0,0,0,0.6)]"
           >
             Создаём концептуальные свадьбы для пар, которым важны эмоции,
             глубина и ощущение «это точно про нас».
