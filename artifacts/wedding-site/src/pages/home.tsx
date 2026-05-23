@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { Phone } from "lucide-react";
-import { SiInstagram, SiWhatsapp, SiTelegram } from "react-icons/si";
+import { SiInstagram, SiWhatsapp, SiTelegram, SiVk } from "react-icons/si";
 import { Link } from "wouter";
 
 const PHONE = "+7 (996) 104-09-63";
@@ -11,6 +11,7 @@ const socialLinks = [
   { id: "whatsapp", href: "https://wa.me/79961040963", Icon: SiWhatsapp, label: "WhatsApp" },
   { id: "telegram", href: "https://t.me/ksenia_klimina_decor", Icon: SiTelegram, label: "Telegram" },
   { id: "instagram", href: "https://www.instagram.com/ksenia_klimina_decor?igsh=MzRlODBiNWFlZA==", Icon: SiInstagram, label: "Instagram" },
+  { id: "vk", href: "https://vk.ru/ksyuta_k", Icon: SiVk, label: "ВКонтакте" },
 ];
 
 const fadeUp = {
@@ -56,10 +57,8 @@ export default function ContactsPage() {
           transition={{ duration: 0.7, delay: 0.2 }}
           className="relative z-10 flex-1 flex items-center justify-center px-6"
         >
-          <p className="max-w-md mx-auto text-center text-white font-body-serif text-base sm:text-lg md:text-2xl leading-snug italic [text-shadow:_0_2px_12px_rgba(0,0,0,0.95),_0_0_30px_rgba(0,0,0,0.7)]">
-            Создаём атмосферные свадьбы,<br />
-            в которых каждая деталь<br />
-            рассказывает вашу историю
+          <p className="max-w-2xl mx-auto text-center text-white font-display uppercase tracking-[0.12em] text-2xl sm:text-3xl md:text-5xl leading-[1.15] [text-shadow:_0_2px_12px_rgba(0,0,0,0.95),_0_0_30px_rgba(0,0,0,0.7)]">
+            Создаём атмосферные свадьбы, в которых каждая деталь рассказывает вашу историю
           </p>
         </motion.div>
 
@@ -102,7 +101,7 @@ export default function ContactsPage() {
             whileInView="visible"
             viewport={{ once: true }}
             variants={{ hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.1 } } }}
-            className="flex items-center justify-center gap-5 mb-8"
+            className="flex items-center justify-center gap-4 mb-8"
           >
             {socialLinks.map(({ id, href, Icon, label }) => (
               <motion.a

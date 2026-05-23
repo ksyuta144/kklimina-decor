@@ -49,7 +49,7 @@ export default function AboutPage() {
             <motion.p variants={fadeUp}>
               Мой подход — это слушать, понимать и предлагать то, что вам подойдет. Люблю узнавать вашу историю любви и вносить это лёгкими акцентами в декор, как ненавязчивый намёк.
             </motion.p>
-            <motion.p variants={fadeUp} className="font-body-serif text-xl md:text-2xl italic text-foreground/85">
+            <motion.p variants={fadeUp} className="font-display uppercase tracking-[0.08em] text-lg md:text-2xl text-foreground/90 leading-snug">
               Я работаю в различных стилях: от классической свадьбы до смелых идей со шкафами и бочками. Ценю необычные сочетания и нестандартные решения, которые приятно удивят Вас и Ваших гостей.
             </motion.p>
           </motion.div>
