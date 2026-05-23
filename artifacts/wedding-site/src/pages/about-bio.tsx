@@ -24,11 +24,11 @@ export default function AboutPage() {
             transition={{ duration: 1, delay: 0.3 }}
             className="absolute bottom-0 left-0 right-0 px-6 pb-10 md:pb-16 text-center"
           >
-            <p className="text-xs text-primary tracking-[0.3em] uppercase mb-3">Обо мне</p>
-            <h1 className="font-display uppercase tracking-[0.15em] text-white text-4xl md:text-6xl drop-shadow-[0_2px_14px_rgba(0,0,0,0.6)]">
+            <p className="text-sm md:text-base text-primary tracking-[0.4em] uppercase mb-4">Обо мне</p>
+            <h1 className="font-display uppercase tracking-[0.12em] text-white text-6xl sm:text-7xl md:text-8xl drop-shadow-[0_2px_14px_rgba(0,0,0,0.6)] leading-[1.05]">
               Ксения <span className="text-primary">Климина</span>
             </h1>
-            <div className="w-16 h-px bg-primary mx-auto mt-4" />
+            <div className="w-20 h-px bg-primary mx-auto mt-5" />
           </motion.div>
         </div>
       </section>
@@ -49,7 +49,7 @@ export default function AboutPage() {
             <motion.p variants={fadeUp}>
               Мой подход — это слушать, понимать и предлагать то, что вам подойдет. Люблю узнавать вашу историю любви и вносить это лёгкими акцентами в декор, как ненавязчивый намёк.
             </motion.p>
-            <motion.p variants={fadeUp} className="font-body-serif text-2xl md:text-3xl text-primary/95 leading-snug">
+            <motion.p variants={fadeUp} className="font-body-serif text-2xl md:text-[2rem] text-primary/95 leading-snug">
               Я работаю в различных стилях: от классической свадьбы до смелых идей со шкафами и бочками. Ценю необычные сочетания и нестандартные решения, которые приятно удивят Вас и Ваших гостей.
             </motion.p>
           </motion.div>

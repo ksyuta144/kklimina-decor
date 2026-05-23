@@ -43,10 +43,8 @@ export default function ContactsPage() {
           transition={{ duration: 0.6, delay: 0.05 }}
           className="relative z-10 pt-14 md:pt-20 px-6 text-center"
         >
-          <h1 className="font-display text-white uppercase tracking-[0.18em] text-xl sm:text-2xl md:text-4xl drop-shadow-[0_2px_20px_rgba(0,0,0,0.9)] leading-tight">
-            Свадебный декор
-            <br />
-            <span className="text-2xl sm:text-3xl md:text-5xl tracking-[0.35em]">Уфа</span>
+          <h1 className="font-forum text-white uppercase tracking-[0.16em] text-lg sm:text-2xl md:text-4xl drop-shadow-[0_2px_20px_rgba(0,0,0,0.9)] leading-tight whitespace-nowrap">
+            Свадебный декор <span className="text-primary mx-1">•</span> Уфа
           </h1>
         </motion.div>
 
@@ -57,7 +55,7 @@ export default function ContactsPage() {
           transition={{ duration: 0.7, delay: 0.2 }}
           className="relative z-10 flex-1 flex items-center justify-center px-6"
         >
-          <p className="max-w-2xl mx-auto text-center text-white font-display uppercase tracking-[0.12em] text-2xl sm:text-3xl md:text-5xl leading-[1.15] [text-shadow:_0_2px_12px_rgba(0,0,0,0.95),_0_0_30px_rgba(0,0,0,0.7)]">
+          <p className="max-w-2xl mx-auto text-center text-white font-forum uppercase tracking-[0.1em] text-2xl sm:text-3xl md:text-5xl leading-[1.2] [text-shadow:_0_2px_12px_rgba(0,0,0,0.95),_0_0_30px_rgba(0,0,0,0.7)]">
             Создаём атмосферные свадьбы, в которых каждая деталь рассказывает вашу историю
           </p>
         </motion.div>
@@ -69,7 +67,7 @@ export default function ContactsPage() {
           transition={{ duration: 0.7, delay: 0.4 }}
           className="relative z-10 pb-8 md:pb-14 px-6 text-center"
         >
-          <p className="inline-block font-display text-white uppercase tracking-[0.45em] text-xs sm:text-sm md:text-base px-5 py-2 rounded-full bg-black/55 backdrop-blur-sm">
+          <p className="inline-block font-forum text-white uppercase tracking-[0.45em] text-xs sm:text-sm md:text-base px-5 py-2 rounded-full bg-black/55 backdrop-blur-sm">
             2021 — 2026
           </p>
         </motion.div>
@@ -86,7 +84,7 @@ export default function ContactsPage() {
             transition={{ duration: 0.6 }}
             className="text-center mb-10"
           >
-            <h2 className="font-display text-3xl md:text-4xl text-foreground uppercase tracking-[0.18em]">
+            <h2 className="font-forum text-3xl md:text-4xl text-foreground uppercase tracking-[0.18em]">
               Ксения <span className="text-primary">Климина</span>
             </h2>
             <div className="w-12 h-px bg-primary mx-auto mt-4 mb-4" />
