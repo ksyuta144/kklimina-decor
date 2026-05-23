@@ -53,10 +53,14 @@ export default function ContactsPage() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: 0.7, delay: 0.2 }}
-          className="relative z-10 flex-1 flex items-center justify-center px-6"
+          className="relative z-10 flex-1 flex flex-col items-center justify-center px-6 gap-5 md:gap-7"
         >
-          <p className="max-w-2xl mx-auto text-center text-white font-forum uppercase tracking-[0.1em] text-2xl sm:text-3xl md:text-5xl leading-[1.2] [text-shadow:_0_2px_12px_rgba(0,0,0,0.95),_0_0_30px_rgba(0,0,0,0.7)]">
-            Создаём атмосферные свадьбы, в которых каждая деталь рассказывает вашу историю
+          <p className="max-w-2xl mx-auto text-center text-white font-forum uppercase tracking-[0.1em] text-2xl sm:text-3xl md:text-5xl leading-[1.15] [text-shadow:_0_2px_12px_rgba(0,0,0,0.95),_0_0_30px_rgba(0,0,0,0.7)]">
+            Не просто красивый декор.<br />
+            Атмосфера, в которой чувствуется ваша история
+          </p>
+          <p className="max-w-xl mx-auto text-center text-white/85 font-sans text-sm sm:text-base md:text-lg leading-relaxed [text-shadow:_0_1px_8px_rgba(0,0,0,0.9)]">
+            Создаём концептуальные свадьбы для пар, которым важны эмоции, глубина и ощущение «это точно про нас».
           </p>
         </motion.div>
 

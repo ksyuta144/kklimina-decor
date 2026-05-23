@@ -6,6 +6,35 @@ const fadeUp = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.7 } },
 };
 
+const fadeIn = {
+  hidden: { opacity: 0 },
+  visible: { opacity: 1, transition: { duration: 0.9 } },
+};
+
+type Block =
+  | { type: "p"; text: string; accent?: boolean }
+  | { type: "photo"; src: string; alt: string; tall?: boolean };
+
+const blocks: Block[] = [
+  { type: "p", text: "Ксения, создаю свадьбы 5 лет и со своими молодожёнами общаюсь на ты.", accent: true },
+  { type: "p", text: "Я не создаю свадьбы «как на картинке». Мне важно, чтобы у вашей свадьбы был характер. Ваш характер." },
+  { type: "photo", src: "/about/curtains.jpeg", alt: "Свадебная арка с цветами", tall: true },
+  { type: "p", text: "Красота без смысла быстро забывается. Мне важно не только «как выглядит», но и «что чувствуется»." },
+  { type: "p", text: "А свадьба была ощущением. Историей. Атмосферой, в которую хочется провалиться целиком." },
+  { type: "photo", src: "/about/setup.jpeg", alt: "Ксения за работой с декором" },
+  { type: "p", text: "Я чувствую даже то, о чём Вы сами ещё не успели сказать вслух. Поэтому для меня подготовка начинается не с выбора цветов и тканей, а с вас самих." },
+  { type: "p", text: "Мне важно познакомиться и узнать вас поглубже. Именно поэтому мои анкеты больше похожи не на короткий бриф, а на психологический тест «какая она — ваша любовь»." },
+  { type: "photo", src: "/about/chairs.jpeg", alt: "Ксения на оформленной локации", tall: true },
+  { type: "p", text: "Самая красивая свадьба — не та, где всё идеально по трендам. А та, где есть чувство: «это настолько про них».", accent: true },
+  { type: "p", text: "Я люблю пары, которые умеют доверять и быть настоящими." },
+  { type: "photo", src: "/about/bw.jpeg", alt: "Ксения, чёрно-белый портрет", tall: true },
+  { type: "p", text: "Мне близок декор с глубиной. Когда, например, старое кресло из дома родителей становится частью зоны церемонии. А гости чувствуют себя частью вашей истории." },
+  { type: "photo", src: "/about/studio.jpeg", alt: "Студия Klimina Decor", tall: true },
+  { type: "p", text: "Моя главная цель — сделать так, чтобы во время подготовки вы не утонули в стрессе. Я та, кто поддержит и направит, и поможет получить удовольствие от этого периода подготовки." },
+  { type: "photo", src: "/about/jacket.jpeg", alt: "Ксения у цветов", tall: true },
+  { type: "p", text: "Потому что свадьба — это не декорации. Это чувство, которое останется с вами спустя годы.", accent: true },
+];
+
 export default function AboutPage() {
   return (
     <div className="flex flex-col">
@@ -13,7 +42,7 @@ export default function AboutPage() {
       <section className="relative w-full overflow-hidden">
         <div className="relative w-full aspect-[3/4] md:aspect-[16/10] max-h-[100svh]">
           <img
-            src="/photo.jpeg"
+            src="/about/portrait.jpeg"
             alt="Ксения Климина"
             className="absolute inset-0 w-full h-full object-cover object-top"
           />
@@ -33,32 +62,49 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Bio text below */}
+      {/* Bio: text paragraphs interleaved with photos */}
       <section className="px-6 py-16 md:py-24">
-        <div className="container mx-auto max-w-2xl">
-          <motion.div
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true, margin: "-80px" }}
-            variants={{ hidden: { opacity: 0 }, visible: { opacity: 1, transition: { staggerChildren: 0.15 } } }}
-            className="space-y-6 text-muted-foreground leading-relaxed text-base md:text-lg"
-          >
-            <motion.p variants={fadeUp}>
-              Привет! Меня зовут Ксения Климина — декоратор из Уфы. Люблю свадьбы, в которых каждая деталь несёт смысл и рассказывает историю о Вас.
-            </motion.p>
-            <motion.p variants={fadeUp}>
-              Мой подход — это слушать, понимать и предлагать то, что вам подойдет. Люблю узнавать вашу историю любви и вносить это лёгкими акцентами в декор, как ненавязчивый намёк.
-            </motion.p>
-            <motion.p variants={fadeUp} className="font-body-serif text-2xl md:text-[2rem] text-primary/95 leading-snug">
-              Я работаю в различных стилях: от классической свадьбы до смелых идей со шкафами и бочками. Ценю необычные сочетания и нестандартные решения, которые приятно удивят Вас и Ваших гостей.
-            </motion.p>
-          </motion.div>
+        <div className="container mx-auto max-w-2xl space-y-10 md:space-y-14">
+          {blocks.map((b, i) =>
+            b.type === "p" ? (
+              <motion.p
+                key={i}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, margin: "-60px" }}
+                variants={fadeUp}
+                className={
+                  b.accent
+                    ? "font-body-serif text-2xl md:text-3xl text-primary/95 leading-snug text-center"
+                    : "text-muted-foreground leading-relaxed text-base md:text-lg"
+                }
+              >
+                {b.text}
+              </motion.p>
+            ) : (
+              <motion.figure
+                key={i}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, margin: "-80px" }}
+                variants={fadeIn}
+                className="relative w-full overflow-hidden rounded-xl border border-border/40"
+              >
+                <img
+                  src={b.src}
+                  alt={b.alt}
+                  className={`w-full object-cover ${b.tall ? "aspect-[3/4]" : "aspect-[4/3]"}`}
+                  loading="lazy"
+                />
+              </motion.figure>
+            )
+          )}
 
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.5, delay: 0.3 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
             className="mt-14 flex flex-col gap-3 max-w-sm mx-auto"
           >
             <Link href="/portfolio">
