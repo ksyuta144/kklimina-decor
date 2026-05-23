@@ -10,7 +10,6 @@ export function Footer() {
               ИП Климина Ксения Алексеевна
             </p>
             <p>ИНН: 027700410569 · ОГРНИП: 324028000031668</p>
-            <p>450522, Республика Башкортостан, Уфимский район, с. Зубово, ул. Сельская, д. 13</p>
             <p>kkseniaklimina@yandex.ru</p>
           </div>
           <div className="flex flex-col items-center md:items-end gap-1">
