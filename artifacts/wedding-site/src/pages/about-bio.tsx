@@ -18,27 +18,21 @@ type Block =
 const blocks: Block[] = [
   { type: "p", text: "Ксения, создаю свадьбы 5 лет и со своими молодожёнами общаюсь на ты.", accent: true },
   { type: "p", text: "Я не создаю свадьбы «как на картинке». Мне важно, чтобы у вашей свадьбы был характер. Ваш характер." },
-  { type: "photo", src: "/about/p1-glasses.jpeg", alt: "Ксения Климина", align: "right" },
+  { type: "photo", src: "/about/p1-glasses.jpeg", alt: "Ксения Климина", align: "left" },
   { type: "p", text: "Красота без смысла быстро забывается. Мне важно не только «как выглядит», но и «что чувствуется»." },
   { type: "p", text: "А свадьба была ощущением. Историей. Атмосферой, в которую хочется провалиться целиком." },
-  { type: "photo", src: "/about/p2-bride.jpeg", alt: "Ксения с невестой", align: "left" },
+  { type: "photo", src: "/about/p2-bride.jpeg", alt: "Ксения с невестой", align: "right" },
   { type: "p", text: "Я чувствую даже то, о чём Вы сами ещё не успели сказать вслух. Поэтому для меня подготовка начинается не с выбора цветов и тканей, а с вас самих." },
   { type: "p", text: "Мне важно познакомиться и узнать вас поглубже. Именно поэтому мои анкеты больше похожи не на короткий бриф, а на психологический тест «какая она — ваша любовь»." },
-  { type: "photo", src: "/about/p3-pink-shirt.jpeg", alt: "Ксения на оформленной свадьбе", align: "right" },
+  { type: "photo", src: "/about/p3-lemons.jpeg", alt: "Ксения на оформленной свадьбе с лимонами", align: "left" },
   { type: "p", text: "Самая красивая свадьба — не та, где всё идеально по трендам. А та, где есть чувство: «это настолько про них».", accent: true },
   { type: "p", text: "Я люблю пары, которые умеют доверять и быть настоящими." },
-  { type: "photo", src: "/about/p4-bw.jpeg", alt: "Ксения Климина, чёрно-белый портрет", align: "left" },
+  { type: "photo", src: "/about/p3-pink-shirt.jpeg", alt: "Ксения на оформленной свадьбе", align: "right" },
   { type: "p", text: "Мне близок декор с глубиной. Когда, например, старое кресло из дома родителей становится частью зоны церемонии. А гости чувствуют себя частью вашей истории." },
-  { type: "photo", src: "/about/p5-mirror.jpeg", alt: "Ксения, селфи в зеркале", align: "right" },
+  { type: "photo", src: "/about/p5-mirror.jpeg", alt: "Ксения, селфи в зеркале", align: "left" },
   { type: "p", text: "Моя главная цель — сделать так, чтобы во время подготовки вы не утонули в стрессе. Я та, кто поддержит и направит, и поможет получить удовольствие от этого периода подготовки." },
   { type: "p", text: "Потому что свадьба — это не декорации. Это чувство, которое останется с вами спустя годы.", accent: true },
 ];
-
-function photoAlignClass(align?: "left" | "right" | "center") {
-  if (align === "left") return "md:mr-auto md:ml-0";
-  if (align === "right") return "md:ml-auto md:mr-0";
-  return "mx-auto";
-}
 
 export default function AboutPage() {
   return (
@@ -67,9 +61,9 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* Bio: text paragraphs interleaved with smaller photos */}
+      {/* Bio: text wraps around floated photos */}
       <section className="px-6 py-16 md:py-24">
-        <div className="container mx-auto max-w-2xl space-y-10 md:space-y-14">
+        <div className="container mx-auto max-w-2xl">
           {blocks.map((b, i) =>
             b.type === "p" ? (
               <motion.p
@@ -80,8 +74,8 @@ export default function AboutPage() {
                 variants={fadeUp}
                 className={
                   b.accent
-                    ? "font-body-serif text-2xl md:text-3xl text-primary/95 leading-snug text-center"
-                    : "text-muted-foreground leading-relaxed text-base md:text-lg"
+                    ? "font-body-serif text-2xl md:text-3xl text-primary/95 leading-snug text-center mb-8 clear-both"
+                    : "text-muted-foreground leading-relaxed text-base md:text-lg mb-5"
                 }
               >
                 {b.text}
@@ -93,7 +87,9 @@ export default function AboutPage() {
                 whileInView="visible"
                 viewport={{ once: true, margin: "-80px" }}
                 variants={fadeIn}
-                className={`relative w-full max-w-[260px] sm:max-w-xs md:max-w-sm overflow-hidden rounded-xl border border-border/40 ${photoAlignClass(b.align)}`}
+                className={`overflow-hidden rounded-xl border border-border/40 w-[55%] max-w-[240px] mb-3 ${
+                  b.align === "left" ? "float-left mr-4" : "float-right ml-4"
+                }`}
               >
                 <img
                   src={b.src}
@@ -104,6 +100,7 @@ export default function AboutPage() {
               </motion.figure>
             )
           )}
+          <div className="clear-both" />
 
           {/* Kinescope video — vertical 9:16 */}
           <motion.div
