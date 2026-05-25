@@ -1,5 +1,5 @@
-const express = require("express");
-const cors = require("cors");
+import express from "express";
+import cors from "cors";
 
 const app = express();
 
@@ -13,28 +13,37 @@ app.post("/api/lead", async (req, res) => {
     const text = `
 Новая заявка с сайта
 
+Источник: ${data.source || "-"}
 Имя: ${data.name || "-"}
 Контакт: ${data.contact || "-"}
 
 Смета:
 ${data.estimateText || "-"}
+
+Итого: ${data.grandTotal || "-"}
 `;
 
-    await fetch(`https://api.telegram.org/bot${process.env.BOT_TOKEN}/sendMessage`, {
+    const tgRes = await fetch(`https://api.telegram.org/bot${process.env.BOT_TOKEN}/sendMessage`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         chat_id: process.env.CHAT_ID,
         text,
+        parse_mode: "HTML",
       }),
     });
 
+    const tgData = await tgRes.json();
+    console.log("Telegram response:", tgData);
+
+    if (!tgData.ok) {
+      return res.status(500).json({ error: tgData.description });
+    }
+
     res.json({ success: true });
   } catch (e) {
-    console.error(e);
-    res.status(500).json({ error: "error" });
+    console.error("SERVER ERROR:", e);
+    res.status(500).json({ error: "server error" });
   }
 });
 
@@ -43,7 +52,4 @@ app.get("/", (req, res) => {
 });
 
 const PORT = process.env.PORT || 3000;
-
-app.listen(PORT, () => {
-  console.log("Server started");
-});
+app.listen(PORT, () => console.log("Server started on", PORT));
